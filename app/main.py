@@ -4,6 +4,7 @@ from collections import OrderedDict
 from datetime import datetime, timezone
 import hashlib
 import hmac
+import logging
 import os
 from pathlib import Path
 import secrets
@@ -28,6 +29,7 @@ from app.weather import fetch_live_weather
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 MAX_AUDIT_CACHE = 200
+logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
@@ -169,6 +171,7 @@ def create_app() -> FastAPI:
                 weather=weather,
             )
         except Exception as exc:
+            logger.exception("Gemini triage pipeline failed")
             raise HTTPException(
                 status_code=502,
                 detail=f"AI triage processing failed: {type(exc).__name__}",

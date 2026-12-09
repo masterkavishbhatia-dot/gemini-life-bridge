@@ -23,7 +23,7 @@ If `GEMINI_API_KEY` is unset, the app runs in a clearly labeled offline demo mod
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | unset | Enables live Gemini processing |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model name |
+| `GEMINI_MODEL` | `gemini-3.8-flash` | Gemini model name |
 | `ALLOW_DEMO_FALLBACK` | `true` | Enables safe offline demo behavior without a key |
 | `PORT` | `8080` | Server port |
 | `MAX_UPLOAD_MB` | `2` | Maximum size per uploaded image/audio file (keeps combined form data within Vercel's default request limit) |
