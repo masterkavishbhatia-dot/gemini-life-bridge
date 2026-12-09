@@ -172,9 +172,31 @@ def create_app() -> FastAPI:
             )
         except Exception as exc:
             logger.exception("Gemini triage pipeline failed")
+            # Never return provider exception text to the browser: SDK errors can
+            # contain internal request details. Give people a safe next step and
+            # be explicit that no verified triage was produced.
+            error_name = type(exc).__name__
+            if error_name in {"ServerError", "ServiceUnavailable", "ResourceExhausted"}:
+                message = (
+                    "Gemini is temporarily unavailable or busy. No triage was verified; "
+                    "please retry in a moment. If anyone may be in immediate danger, "
+                    "contact local emergency services now."
+                )
+            elif error_name in {"DeadlineExceeded", "TimeoutError", "Timeout"}:
+                message = (
+                    "Gemini took too long to respond. No triage was verified; "
+                    "please retry with a shorter input. If anyone may be in immediate "
+                    "danger, contact local emergency services now."
+                )
+            else:
+                message = (
+                    "Gemini could not complete this request. No triage was verified; "
+                    "please retry shortly. If anyone may be in immediate danger, "
+                    "contact local emergency services now."
+                )
             raise HTTPException(
                 status_code=502,
-                detail=f"AI triage processing failed: {type(exc).__name__}",
+                detail=message,
             ) from exc
 
         verification = run_verification_gate(
