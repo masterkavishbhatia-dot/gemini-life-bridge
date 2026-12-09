@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Life Bridge — From Chaos to Verified Civic Action</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main triage workspace</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">LB</div>
+        <div>
+          <h1>Gemini Life Bridge</h1>
+          <p class="subtitle">Civic Crisis &amp; Disaster Triage — Chaos to Verified Action</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span id="mode-pill" class="status-pill pill-neutral" aria-live="polite">
+          Checking engine...
+        </span>
+        <button id="theme-toggle" type="button" class="btn btn-ghost" aria-pressed="false">
+          High-Contrast Light
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <section class="intro-strip" aria-label="Pipeline overview">
+      <div class="step-chip"><strong>1. Messy Input</strong> Text, Photo, Voice, Live Weather</div>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <div class="step-chip"><strong>2. Gemini Structure</strong> Triage Form, Checklists, Alert</div>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <div class="step-chip"><strong>3. Verification Gate</strong> Grounding, Safety &amp; PII Audit</div>
+      <div class="step-arrow" aria-hidden="true">→</div>
+      <div class="step-chip"><strong>4. Verified Action</strong> Dispatch &amp; Citizen Alert</div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: UNSTRUCTURED INPUTS -->
+      <section class="card input-panel" aria-labelledby="input-heading">
+        <div class="card-header">
+          <h2 id="input-heading">1. Unstructured Real-World Input</h2>
+          <span class="badge">Multimodal</span>
+        </div>
+
+        <div class="preset-block">
+          <label for="preset-select" class="field-label">Quick Demo Scenarios (1-Click Messy Input)</label>
+          <div class="preset-row">
+            <select id="preset-select" class="input-control">
+              <option value="">— Choose a messy crisis scenario —</option>
+            </select>
+            <button id="load-preset-btn" type="button" class="btn btn-secondary">Load</button>
+          </div>
+          <p id="preset-desc" class="helper-text"></p>
+        </div>
+
+        <form id="triage-form" novalidate>
+          <div class="form-group">
+            <div class="label-row">
+              <label for="raw-text" class="field-label">Citizen SMS, WhatsApp, or Panic Note</label>
+              <span id="char-count" class="helper-text">0 / 12000</span>
+            </div>
+            <textarea
+              id="raw-text"
+              name="raw_text"
+              rows="5"
+              maxlength="12000"
+              class="input-control"
+              placeholder="Paste frantic texts, multilingual messages, typos, or caller notes here..."
+            ></textarea>
+          </div>
+
+          <div class="media-grid">
+            <div class="form-group">
+              <label for="image-input" class="field-label">Hazard Photo (EXIF stripped automatically)</label>
+              <div id="image-dropzone" class="dropzone">
+                <input id="image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" />
+                <p class="helper-text">Upload JPG, PNG, or WEBP (max 2 MB each)</p>
+                <div id="image-preview-wrap" class="preview-wrap hidden">
+                  <img id="image-preview" alt="Uploaded hazard preview" />
+                  <button id="clear-image-btn" type="button" class="btn btn-small btn-ghost">Remove Photo</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <span class="field-label">Voice Memo (Mic or Audio File)</span>
+              <div class="voice-box">
+                <div class="voice-actions">
+                  <button id="record-btn" type="button" class="btn btn-secondary">
+                    Start Mic Recording
+                  </button>
+                  <span id="record-timer" class="mono-badge" aria-live="polite">00:00</span>
+                </div>
+                <label for="audio-input" class="sr-only">Or upload an audio file</label>
+                <input id="audio-input" name="audio" type="file" accept="audio/*" class="file-compact" />
+                <div id="audio-preview-wrap" class="preview-wrap hidden">
+                  <audio id="audio-preview" controls></audio>
+                  <button id="clear-audio-btn" type="button" class="btn btn-small btn-ghost">Remove Audio</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <fieldset class="coords-fieldset">
+            <legend class="field-label">Optional Live Weather Context (Open-Meteo Feed)</legend>
+            <div class="coords-row">
+              <div>
+                <label for="lat-input" class="sr-only">Latitude</label>
+                <input id="lat-input" name="latitude" type="number" step="any" placeholder="Latitude (e.g. 29.7604)" class="input-control" />
+              </div>
+              <div>
+                <label for="lon-input" class="sr-only">Longitude</label>
+                <input id="lon-input" name="longitude" type="number" step="any" placeholder="Longitude (e.g. -95.3698)" class="input-control" />
+              </div>
+              <button id="geo-btn" type="button" class="btn btn-ghost">Use My GPS</button>
+            </div>
+          </fieldset>
+
+          <div id="form-error" class="alert-banner alert-danger hidden" role="alert"></div>
+
+          <div class="submit-row">
+            <button id="analyze-btn" type="submit" class="btn btn-primary btn-lg">
+              Analyze &amp; Verify with Gemini
+            </button>
+            <button id="reset-btn" type="button" class="btn btn-ghost">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- RIGHT COLUMN: VERIFIED STRUCTURED OUTPUTS -->
+      <section class="card output-panel" aria-labelledby="output-heading">
+        <div class="card-header">
+          <h2 id="output-heading">2. Structured &amp; Verified Outputs</h2>
+          <div class="header-actions">
+            <button id="speak-btn" type="button" class="btn btn-small btn-ghost" disabled>
+              Read Safety Brief Aloud
+            </button>
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <p class="empty-title">Waiting for unstructured input</p>
+          <p class="helper-text">
+            Load a quick demo scenario on the left or enter text, upload a hazard photo, or record a voice note.
+            Every AI output is audited by our <strong>Verification Gate</strong> before actions unlock.
+          </p>
+        </div>
+
+        <div id="loading-state" class="loading-state hidden" role="status" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p><strong>Running 2-pass Gemini extraction &amp; safety verification...</strong></p>
+          <p class="helper-text">Structuring fields, removing text identifiers, stripping photo metadata, and auditing evidence consistency.</p>
+        </div>
+
+        <div id="results-container" class="results hidden">
+          <!-- Verification Gate Card -->
+          <section id="verification-card" class="gate-box" aria-labelledby="gate-title">
+            <div class="gate-header">
+              <div>
+                <span id="gate-badge" class="gate-badge">VERIFIED</span>
+                <h3 id="gate-title">Verification &amp; Safety Gate</h3>
+              </div>
+              <div class="score-wrap">
+                <span class="score-label">Readiness</span>
+                <span id="readiness-score" class="score-value">0%</span>
+              </div>
+            </div>
+
+            <p id="auditor-summary" class="gate-summary"></p>
+
+            <div id="privacy-strip" class="privacy-strip"></div>
+
+            <div class="checks-columns">
+              <div>
+                <h4>Checks Passed</h4>
+                <ul id="checks-passed-list" class="check-list"></ul>
+              </div>
+              <div>
+                <h4>Flags &amp; Gaps</h4>
+                <ul id="issues-list" class="issue-list"></ul>
+              </div>
+            </div>
+
+            <div id="questions-box" class="questions-box hidden">
+              <h4>Recommended Follow-Up Questions for Caller</h4>
+              <ul id="questions-list"></ul>
+            </div>
+
+            <!-- Human-in-the-loop signoff when gate is review_required or blocked -->
+            <div id="human-signoff-box" class="signoff-box hidden">
+              <h4>Human Responder Review Required Before Action</h4>
+              <p class="helper-text">
+                Per safety policy, flagged or incomplete incidents require explicit human confirmation before dispatch alerts unlock.
+              </p>
+              <div class="signoff-row">
+                <label for="reviewer-name" class="sr-only">Reviewer Name or Callsign</label>
+                <input id="reviewer-name" type="text" placeholder="Dispatcher Name / Callsign" class="input-control" />
+                <button id="confirm-signoff-btn" type="button" class="btn btn-warning">
+                  Verify &amp; Unlock Actions
+                </button>
+              </div>
+            </div>
+
+            <div id="signoff-receipt" class="receipt-box hidden" role="status" aria-live="polite"></div>
+          </section>
+
+          <!-- Summary & Context -->
+          <section class="subcard" aria-labelledby="summary-heading">
+            <div class="subcard-head">
+              <h3 id="summary-heading">Plain-Language Summary</h3>
+              <span id="lang-badge" class="badge"></span>
+            </div>
+            <p id="plain-summary"></p>
+            <div id="translation-wrap" class="translation-box hidden">
+              <strong>English Translation:</strong>
+              <p id="translated-summary"></p>
+            </div>
+            <p id="weather-context" class="helper-text"></p>
+          </section>
+
+          <!-- Structured Triage Form -->
+          <section class="subcard" aria-labelledby="triage-heading">
+            <div class="subcard-head">
+              <h3 id="triage-heading">Structured Triage Form</h3>
+              <span id="severity-badge" class="severity-pill"></span>
+            </div>
+            <p id="severity-rationale" class="helper-text"></p>
+            <div id="triage-fields-grid" class="triage-grid"></div>
+            <div class="tags-row">
+              <div>
+                <strong>Hazards:</strong>
+                <span id="hazards-tags" class="tag-group"></span>
+              </div>
+              <div>
+                <strong>Vulnerable Groups:</strong>
+                <span id="vulnerable-tags" class="tag-group"></span>
+              </div>
+              <div>
+                <strong>Recommended Units:</strong>
+                <span id="agencies-tags" class="tag-group"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Checklists -->
+          <section class="subcard" aria-labelledby="checklists-heading">
+            <h3 id="checklists-heading">Action Checklists</h3>
+            <div class="checklists-split">
+              <div>
+                <h4>Citizen Safety Checklist</h4>
+                <ul id="citizen-checklist" class="interactive-checklist"></ul>
+              </div>
+              <div>
+                <h4>Responder Dispatch Checklist</h4>
+                <ul id="responder-checklist" class="interactive-checklist"></ul>
+              </div>
+            </div>
+          </section>
+
+          <!-- Gated Alert Draft & Exports -->
+          <section class="subcard" aria-labelledby="alert-heading">
+            <div class="subcard-head">
+              <h3 id="alert-heading">Verified Alert Draft &amp; Dispatch Actions</h3>
+              <span id="gate-lock-label" class="badge">Locked until verified</span>
+            </div>
+            <p><strong id="alert-headline"></strong></p>
+            <div class="sms-preview">
+              <div class="label-row">
+                <span>Broadcast SMS Preview</span>
+                <span id="sms-len" class="mono-badge">0 / 160</span>
+              </div>
+              <p id="alert-sms"></p>
+            </div>
+            <p id="alert-full" class="helper-text"></p>
+            <p class="helper-text">
+              <strong>Target Area:</strong> <span id="alert-target"></span> |
+              <strong>Channel:</strong> <span id="alert-channel"></span>
+            </p>
+
+            <div class="action-buttons">
+              <button id="copy-sms-btn" type="button" class="btn btn-secondary" disabled>
+                Copy SMS Alert
+              </button>
+              <button id="copy-brief-btn" type="button" class="btn btn-secondary" disabled>
+                Copy Responder Brief
+              </button>
+              <button id="download-json-btn" type="button" class="btn btn-secondary" disabled>
+                Export Verified JSON
+              </button>
+            </div>
+            <p id="action-feedback" class="helper-text" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Built with Google Gemini &amp; Cloud Run • Security &amp; Privacy: EXIF stripped, PII masked in public previews, human-in-the-loop verification enforced.
+    </p>
+  </footer>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
