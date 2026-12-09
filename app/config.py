@@ -11,7 +11,7 @@ class Settings(BaseModel):
     app_name: str = "Gemini Life Bridge — Civic Crisis & Disaster Triage"
     app_env: str = os.getenv("APP_ENV", "development")
     gemini_api_key: str = os.getenv("GEMINI_API_KEY", "").strip()
-    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     port: int = int(os.getenv("PORT", "8080"))
     # Keep the combined multipart request below Vercel's default 4.5 MB limit.
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "2"))
@@ -38,7 +38,7 @@ def get_settings() -> Settings:
     return Settings(
         app_env=os.getenv("APP_ENV", "development"),
         gemini_api_key=os.getenv("GEMINI_API_KEY", "").strip(),
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip(),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip(),
         port=int(os.getenv("PORT", "8080")),
         max_upload_mb=int(os.getenv("MAX_UPLOAD_MB", "2")),
         max_text_chars=int(os.getenv("MAX_TEXT_CHARS", "12000")),

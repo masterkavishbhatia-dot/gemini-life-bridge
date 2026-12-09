@@ -81,7 +81,10 @@ def run_gemini_pipeline(
         )
         return extraction, audit, "demo_fallback"
 
-    client = genai.Client(api_key=settings.gemini_api_key)
+    client = genai.Client(
+        api_key=settings.gemini_api_key,
+        http_options=types.HttpOptions(timeout=45000),
+    )
     input_parts = _build_multimodal_parts(
         raw_text=raw_text,
         image_bytes=image_bytes,
